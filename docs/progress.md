@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-阶段 03「PDF 文档质量校验器」已完成实际验证，待代码审查和验收。
+阶段 03「PDF 文档质量校验器」于 2026-12-09（北京时间）验收通过。
 
 ## 阶段 01 验收记录
 
@@ -99,3 +99,7 @@ pdf_path, manifest_path = generate_pdf(
 新增 `docqa/oracle.py` 和[校验器设计说明](oracle-design.md)。校验器先检查 Manifest，再检查 PDF 可读性、页数、页面身份、顺序和正文。身份与正文按整行比较，无法对应的正文标记为 `NOT_CHECKED`。
 
 执行 `.\.venv\Scripts\python.exe -m pytest tests/unit/test_generator.py tests/unit/test_oracle_smoke.py -v`，24 项生成器回归和 6 项冒烟共 **30 项通过**，退出码为 0。真实正常样本的五项检查均为 `PASS`，人工损坏样本仅文件有效性为 `FAIL`，其余四项为 `NOT_CHECKED`。[完整 Pytest 输出](../runs/phase03-20261209-182519-123/pytest.txt) · [样本与校验结果](../runs/phase03-20261209-182519-123/README.md)
+
+### 阶段 03 验收记录
+
+2026-12-09（北京时间）复跑验收命令，24 项生成器回归和 6 项校验器冒烟共 **30 项通过**，退出码为 0。两份原样本、生成器及其测试的 SHA-256 均与阶段 03 开工前一致。[验收复跑日志](../runs/phase03-20261209-182519-123/pytest-acceptance.txt)
