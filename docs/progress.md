@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-阶段 03「PDF 文档质量校验器」于 2026-12-09（北京时间）验收通过。
+阶段 04「PDF Quality Oracle 专项测试」验收通过。
 
 ## 阶段 01 验收记录
 
@@ -102,4 +102,22 @@ pdf_path, manifest_path = generate_pdf(
 
 ### 阶段 03 验收记录
 
+阶段 03「PDF 文档质量校验器」于 2026-12-09（北京时间）验收通过。
+
 2026-12-09（北京时间）复跑验收命令，24 项生成器回归和 6 项校验器冒烟共 **30 项通过**，退出码为 0。两份原样本、生成器及其测试的 SHA-256 均与阶段 03 开工前一致。[验收复跑日志](../runs/phase03-20261209-182519-123/pytest-acceptance.txt)
+
+## 阶段 04「PDF Quality Oracle 专项测试」
+
+2026-12-09（北京时间）。开发前执行 `.\.venv\Scripts\python.exe -m pytest tests/unit -v`，原有 30 项通过。新增 [专项测试](../tests/unit/test_oracle.py) 和 [测试场景文档](oracle-test-cases.md)，覆盖 11 个 PDF 场景及 8 个 Manifest 场景。
+
+测试直接用 ReportLab 写 PDF，再用 pypdf 独立回读逐页正文和标记。Manifest 从用例预先定义的配置写入。最终使用同一命令完整回归，**49 项通过，退出码 0**，没有跳过用例。新增场景未发现需要修复的校验器缺陷，`oracle.py` 与两份原有样本保持原样。
+
+[基线日志](../runs/phase04-20261209-190621-332/pytest-baseline.txt) · [最终回归日志](../runs/phase04-20261209-190621-332/pytest.txt) · [开工前文件哈希](../runs/phase04-20261209-190621-332/original-files.json)
+
+### 阶段 04 验收记录
+
+阶段 04 于 2026-12-09（北京时间）正式验收通过。全部 49 项单测通过，退出码为 0，其中新增 19 项专项测试。阶段 04 未修改 `docqa/oracle.py`。
+
+### 下一阶段
+
+阶段 05「API Client 封装」待开始。
