@@ -1,0 +1,6 @@
+services:
+  stirling-pdf:
+    image: ghcr.io/stirling-tools/stirling-pdf:3.5.0-ultra-lite
+    container_name: docqa-stirling
+    ports:
+      - "127.0.0.1:8080:8080"

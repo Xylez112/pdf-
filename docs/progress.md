@@ -1,0 +1,101 @@
+# DocQA 项目进度
+
+## 当前阶段
+
+阶段 03「PDF 文档质量校验器」已完成实际验证，待代码审查和验收。
+
+## 阶段 01 验收记录
+
+阶段 01「工程初始化与接口契约核实」于 2026-12-08 执行，2026-12-09 经用户验收通过（北京时间）。
+
+## 环境与已完成工作
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 目录和文件 | `Get-Location` 为 `D:\项目\测试\DocQA`。检查前已有 `docs/`、`postman/`、`runs/`、`samples/`、`.gitignore`、`compose.yaml`。保留两份样本、原手工报告和原合并输出。 |
+| Git | `git status --porcelain=v1 --branch --untracked-files=all` 显示 `master` 尚无提交。检查前已有项目文件为未跟踪或已忽略。 |
+| Python | `py -0p` 定位到 `C:\Users\11\AppData\Local\Python\pythoncore-3.14-64\python.exe`。该解释器实际执行 `--version` 返回 Python 3.14.4。 |
+| 虚拟环境 | `VIRTUAL_ENV` 和 `CONDA_PREFIX` 均未设置。`sys.prefix == sys.base_prefix`。项目搜索未找到 `pyvenv.cfg`，根目录也没有 `.venv/`、`venv/` 或 `env/`。 |
+| Docker 与 Compose | `docker inspect docqa-stirling` 显示 `state=running`、`running=true`，未报告 Health 状态。`compose.yaml` 配置与运行实例同为 `ghcr.io/stirling-tools/stirling-pdf:3.5.0-ultra-lite`，宿主机绑定 `127.0.0.1:8080`，容器端口 `8080/tcp`。 |
+| 服务与文档 | 首页、Swagger UI、`/v1/api-docs/swagger-config` 和 `/v1/api-docs` 返回 200，后二者为 JSON。OpenAPI 自报版本 `3.5.0`，规范版本 `3.0.3`。 |
+| 工程文档 | 建立根目录 `AGENTS.md`、[需求](requirements.md)、[API 契约](api-contract.md)和本进度记录。 |
+| 忽略规则 | 现有六条规则覆盖要求。`git check-ignore -v` 命中根目录和嵌套目录的 `__pycache__/`，以及其余五类路径。 |
+
+查看[环境命令和输出](../runs/phase01-20261208-234318-312/environment.txt)及[原文件哈希基线](../runs/phase01-20261208-234318-312/original-files.json)。全部 HTTP 诊断证据位于 [本次 runs 子目录](../runs/phase01-20261208-234318-312/README.md)。[原有 Postman 报告](day01-test-report.md)保留为历史记录。
+
+## 本次实际验证
+
+- 合并正常请求一次：HTTP 200、`application/pdf`。两份原始输入各 1 页，合并响应实际可读取为 2 页。
+- 合并非法布尔值请求一次：`removeCertSign=turse` 返回 HTTP 400、`application/problem+json`，正文含 `Invalid boolean value [turse]`。
+- 拆分请求两次：`pageNumbers=all`。分别使用原有单页样本和独立两页临时 PDF，均返回 HTTP 200 和 `application/octet-stream`，响应为分别含 1 个和 2 个一页 PDF 的 ZIP。
+- 旋转、重排已记录本机 OpenAPI 声明。运行行为标为 `UNKNOWN`。
+- 阶段 01 的 Python 诊断和临时数据仅位于本次被忽略的 `runs/` 子目录。
+
+## 已发现问题
+
+- 生效的 OpenAPI URL 是 `/v1/api-docs`。常见的 `/v3/api-docs` 在当前实例返回 200 HTML，仅看状态码会误判契约获取成功。
+- 实测合并 400 的 `application/problem+json` 和拆分 200 的 `application/octet-stream` 与 OpenAPI 对应媒体类型有差异。后续断言需使用对应运行证据。拆分产物可以结合文件签名及 ZIP 结构识别。
+- 当前 Shell 的 PATH 找不到 Docker CLI，且默认沙箱不能连接 Docker Engine 命名管道。使用实际安装路径和只读容器检查已核实运行状态。
+- 当前 Python 解释器能找到 `requests`，未找到 `pytest`、`reportlab`、`pypdf`。本阶段未安装依赖。
+
+## 尚未确认
+
+- 合并的页序、页内正文及省略参数时的行为。现有响应只核对了格式、可解析性和页数。
+- 拆分其他选项和响应格式的触发条件。旋转、重排的运行时参数、输出和错误响应。
+- OpenAPI 声明的 413、422、500 未实测。当前记录没有认定产品缺陷。
+
+## 下一阶段及前置条件
+
+阶段 01 验收后，再进入阶段 02 的 PDF 数据生成器。先确认 ReportLab、pypdf 与选定 Python 版本的兼容性并建立项目专用虚拟环境。确定页标记、预设正文和 Manifest 字段，明确生成目录与两份原有样本分开。以能独立复查页数、页标记、页序和正文作为生成器验收条件。
+
+## 阶段 02「PDF 测试数据生成器」
+
+2026-12-09（北京时间）执行。项目 `.venv` 使用 Python `3.14.4`。`requirements.txt` 固定了实际导入和运行通过的三个直接依赖 `reportlab==5.1.3`、`pypdf==7.3.1`、`pytest==9.2.0`。`pip check` 返回 `No broken requirements found.`
+
+默认沙箱的临时目录权限阻止了 `ensurepip` 和 Pytest 的 `tmp_path`。使用允许的权限及项目内临时目录完成安装和测试，系统 Python 未变更。完整错误与安装结果见[环境记录](../runs/phase02-20261209-175515-816/environment.txt)。
+
+### 生成函数
+
+`generate_pdf(output_path, document_id, pages)` 接收 `str | Path` 类型的 PDF 目标路径、文档 ID 和有序的 `(页面 ID, 正文)` 序列。返回 `(pdf_path, manifest_path)` 两个 `Path`。文档 ID 写入 PDF 标题，正文参数由调用者传入原文，函数添加 `DOCQA_BODY:` 前缀。页面标签和正文分别写为独立行。
+
+```python
+from docqa.generator import generate_pdf
+
+pdf_path, manifest_path = generate_pdf(
+    "runs/phase02-example/A.pdf",
+    "DOC_A",
+    [("A001", "A001-CONTENT"), ("A002", "A002-CONTENT")],
+)
+```
+
+文档及页面 ID 必须完整匹配 `[A-Za-z0-9][A-Za-z0-9_-]*`，页面 ID 在同一文档内唯一。正文使用非空的单行可打印 ASCII，需能放入 A4 单行。无效配置抛出 `ValueError`，PDF 或 Manifest 已存在时抛出 `FileExistsError`。相同配置可生成到新的路径。
+
+### Manifest 契约
+
+同目录生成 UTF-8 JSON `<文件名>.manifest.json`。绘制 PDF 前按输入构建全部字段。
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 整数，当前为 `1`。 |
+| `document_id` | 调用者提供的文档 ID。 |
+| `page_count` | 整数，与 `pages` 的长度相同。 |
+| `pages` | 按调用输入顺序排列的数组。每项含 `page_id` 和 `expected_text`，后者是含 `DOCQA_BODY:` 前缀的完整正文行。 |
+
+### 实际验证
+
+- 执行 `.\.venv\Scripts\python.exe -m pytest tests/unit/test_generator.py -v`，收集并通过 18 项，退出码 0。测试使用 `tmp_path` 和实际 PDF，并覆盖 A4、非法输入、相似标识、中文目录、复现语义和文件防覆盖。[完整输出](../runs/phase02-20261209-175515-816/pytest.txt)
+- 用 pypdf 严格模式读取固定样本，页数分别为 A 2 页、B 2 页、C 4 页。八页的 ID 整行、正文整行和顺序均匹配预先保存的固定预期，三份 Manifest 也逐字段匹配。已查看八页顶部渲染图，两个标记均清晰可读。[样本与证据索引](../runs/phase02-20261209-175515-816/README.md)
+
+### 页面配置校验修复
+
+2026-12-09（北京时间）。生成器在解包前确认每项页面配置是包含两个字符串的元组，分别为页面 ID 和正文。非法配置统一抛出 `ValueError`。新增六个参数化场景，覆盖五种审查输入，以及有效页面之后出现非字符串正文的情况，并检查未写出 PDF 或 Manifest。
+
+修复前六个新增场景均复现了问题。修复后重跑全部生成器测试，原有 18 项和新增 6 项共 24 项通过，退出码为 0。[修复前输出](../runs/phase02-fix-20261209-181723-333/pytest-before.txt) · [完整回归输出](../runs/phase02-fix-20261209-181723-333/pytest-after.txt)
+
+## 阶段 03「PDF 文档质量校验器」
+
+2026-12-09（北京时间）。前置检查确认 Manifest 契约与版本 1 一致。先运行生成器测试，阶段 02 的 24 项全部通过，其中包含页面配置修复的 6 个场景。[前置 Pytest 输出](../runs/phase03-20261209-182519-123/generator-preflight.txt)
+
+新增 `docqa/oracle.py` 和[校验器设计说明](oracle-design.md)。校验器先检查 Manifest，再检查 PDF 可读性、页数、页面身份、顺序和正文。身份与正文按整行比较，无法对应的正文标记为 `NOT_CHECKED`。
+
+执行 `.\.venv\Scripts\python.exe -m pytest tests/unit/test_generator.py tests/unit/test_oracle_smoke.py -v`，24 项生成器回归和 6 项冒烟共 **30 项通过**，退出码为 0。真实正常样本的五项检查均为 `PASS`，人工损坏样本仅文件有效性为 `FAIL`，其余四项为 `NOT_CHECKED`。[完整 Pytest 输出](../runs/phase03-20261209-182519-123/pytest.txt) · [样本与校验结果](../runs/phase03-20261209-182519-123/README.md)
