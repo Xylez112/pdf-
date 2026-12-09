@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "document_id": "DOC_B",
+  "page_count": 2,
+  "pages": [
+    {
+      "page_id": "B001",
+      "expected_text": "DOCQA_BODY:B001-CONTENT"
+    },
+    {
+      "page_id": "B002",
+      "expected_text": "DOCQA_BODY:B002-CONTENT"
+    }
+  ]
+}

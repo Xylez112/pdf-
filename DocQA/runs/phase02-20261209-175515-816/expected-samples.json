@@ -1,0 +1,31 @@
+{
+  "A.pdf": {
+    "schema_version": 1,
+    "document_id": "DOC_A",
+    "page_count": 2,
+    "pages": [
+      {"page_id": "A001", "expected_text": "DOCQA_BODY:A001-CONTENT"},
+      {"page_id": "A002", "expected_text": "DOCQA_BODY:A002-CONTENT"}
+    ]
+  },
+  "B.pdf": {
+    "schema_version": 1,
+    "document_id": "DOC_B",
+    "page_count": 2,
+    "pages": [
+      {"page_id": "B001", "expected_text": "DOCQA_BODY:B001-CONTENT"},
+      {"page_id": "B002", "expected_text": "DOCQA_BODY:B002-CONTENT"}
+    ]
+  },
+  "C.pdf": {
+    "schema_version": 1,
+    "document_id": "DOC_C",
+    "page_count": 4,
+    "pages": [
+      {"page_id": "C001", "expected_text": "DOCQA_BODY:C001-CONTENT"},
+      {"page_id": "C002", "expected_text": "DOCQA_BODY:C002-CONTENT"},
+      {"page_id": "C003", "expected_text": "DOCQA_BODY:C003-CONTENT"},
+      {"page_id": "C004", "expected_text": "DOCQA_BODY:C004-CONTENT"}
+    ]
+  }
+}

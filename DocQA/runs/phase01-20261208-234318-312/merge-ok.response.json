@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "reason": "OK",
+  "headers": {
+    "Date": "Tue, 08 Dec 2026 15:45:06 GMT",
+    "Vary": "Accept-Encoding, Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+    "Cache-Control": "private, no-store",
+    "Content-Type": "application/pdf",
+    "Content-Disposition": "form-data; name=\"attachment\"; filename=\"1_merged.pdf\"",
+    "Accept-Ranges": "bytes",
+    "Content-Length": "33826"
+  },
+  "body_file": "merge-ok.body.pdf",
+  "bytes": 33826,
+  "sha256": "22d077eb892146956e115f081f9415eefe6bfc050f8d217dbcfc329773a12b2f"
+}

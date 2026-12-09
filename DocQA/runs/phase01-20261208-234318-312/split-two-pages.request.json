@@ -1,0 +1,29 @@
+{
+  "sent_at": "2026-12-08T23:45:06+08:00",
+  "method": "POST",
+  "url": "http://localhost:8080/api/v1/general/split-pages",
+  "headers": {
+    "User-Agent": "python-requests/2.33.1",
+    "Accept-Encoding": "identity",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Length": "1455",
+    "Content-Type": "multipart/form-data; boundary=5874b97ca68383bfa9a0dc5d7fd8dddb"
+  },
+  "fields": [
+    [
+      "pageNumbers",
+      "all"
+    ]
+  ],
+  "files": [
+    {
+      "field": "fileInput",
+      "path": "runs/phase01-20261208-234318-312/split-input-2-pages.pdf",
+      "content_type": "application/pdf",
+      "bytes": 1165,
+      "sha256": "8c357714dc24a3fdd69df34a6030c4b16bedc5da7e38855d4da24e3ee158acac"
+    }
+  ],
+  "encoded_body_sha256": "ca71a788a4755caf4b753922967a37ffa36510f7a1099a2bde35487f73d6dd05"
+}

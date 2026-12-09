@@ -1,0 +1,44 @@
+{
+  "sent_at": "2026-12-08T23:45:06+08:00",
+  "method": "POST",
+  "url": "http://localhost:8080/api/v1/general/merge-pdfs",
+  "headers": {
+    "User-Agent": "python-requests/2.33.1",
+    "Accept-Encoding": "identity",
+    "Accept": "*/*",
+    "Connection": "keep-alive",
+    "Content-Length": "40586",
+    "Content-Type": "multipart/form-data; boundary=f99fb6bcfe3d09f1a1475757f14136d6"
+  },
+  "fields": [
+    [
+      "sortType",
+      "orderProvided"
+    ],
+    [
+      "generateToc",
+      "false"
+    ],
+    [
+      "removeCertSign",
+      "true"
+    ]
+  ],
+  "files": [
+    {
+      "field": "fileInput",
+      "path": "samples/1.pdf",
+      "content_type": "application/pdf",
+      "bytes": 19876,
+      "sha256": "eefeeee4366545c7e91937bc6cb478297216d96adb3d4158f907db8c7d358185"
+    },
+    {
+      "field": "fileInput",
+      "path": "samples/2.pdf",
+      "content_type": "application/pdf",
+      "bytes": 20096,
+      "sha256": "da578e367b33beebdd122f49091f9f2ed216e9539fb0e647ee5e1c1d2b40a0b8"
+    }
+  ],
+  "encoded_body_sha256": "a0a036ae36b1228b1922d3e563a86e067c31318d3de3c685620f36bba4e9bda3"
+}

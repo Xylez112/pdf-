@@ -1,0 +1,197 @@
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_generator.py -v -k invalid_page_config
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- D:\项目\测试\DocQA\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\项目\测试\DocQA
+collecting ... collected 24 items / 18 deselected / 6 selected
+
+tests/unit/test_generator.py::test_invalid_page_config_is_rejected[string] FAILED [ 16%]
+tests/unit/test_generator.py::test_invalid_page_config_is_rejected[one-item-tuple] FAILED [ 33%]
+tests/unit/test_generator.py::test_invalid_page_config_is_rejected[three-item-tuple] FAILED [ 50%]
+tests/unit/test_generator.py::test_invalid_page_config_is_rejected[none] FAILED [ 66%]
+tests/unit/test_generator.py::test_invalid_page_config_is_rejected[non-string-id] FAILED [ 83%]
+tests/unit/test_generator.py::test_invalid_page_config_is_rejected[non-string-body-after-valid] FAILED [100%]
+
+================================== FAILURES ===================================
+________________ test_invalid_page_config_is_rejected[string] _________________
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re0')
+pages = ['A1']
+
+    @pytest.mark.parametrize(
+        "pages",
+        [
+            pytest.param(["A1"], id="string"),
+            pytest.param([("A001",)], id="one-item-tuple"),
+            pytest.param([("A001", "body", "extra")], id="three-item-tuple"),
+            pytest.param([None], id="none"),
+            pytest.param([(123, "body")], id="non-string-id"),
+            pytest.param([("A001", "body"), ("A002", 123)], id="non-string-body-after-valid"),
+        ],
+    )
+    def test_invalid_page_config_is_rejected(tmp_path: Path, pages: list[object]) -> None:
+>       with pytest.raises(ValueError, match="页面配置必须包含两个字符串：页面 ID 和正文"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\test_generator.py:90: Failed
+____________ test_invalid_page_config_is_rejected[one-item-tuple] _____________
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re1')
+pages = [('A001',)]
+
+    @pytest.mark.parametrize(
+        "pages",
+        [
+            pytest.param(["A1"], id="string"),
+            pytest.param([("A001",)], id="one-item-tuple"),
+            pytest.param([("A001", "body", "extra")], id="three-item-tuple"),
+            pytest.param([None], id="none"),
+            pytest.param([(123, "body")], id="non-string-id"),
+            pytest.param([("A001", "body"), ("A002", 123)], id="non-string-body-after-valid"),
+        ],
+    )
+    def test_invalid_page_config_is_rejected(tmp_path: Path, pages: list[object]) -> None:
+>       with pytest.raises(ValueError, match="页面配置必须包含两个字符串：页面 ID 和正文"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: '页面配置必须包含两个字符串：页面 ID 和正文'
+E         Actual message: 'not enough values to unpack (expected 2, got 1)'
+
+tests\unit\test_generator.py:90: AssertionError
+___________ test_invalid_page_config_is_rejected[three-item-tuple] ____________
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re2')
+pages = [('A001', 'body', 'extra')]
+
+    @pytest.mark.parametrize(
+        "pages",
+        [
+            pytest.param(["A1"], id="string"),
+            pytest.param([("A001",)], id="one-item-tuple"),
+            pytest.param([("A001", "body", "extra")], id="three-item-tuple"),
+            pytest.param([None], id="none"),
+            pytest.param([(123, "body")], id="non-string-id"),
+            pytest.param([("A001", "body"), ("A002", 123)], id="non-string-body-after-valid"),
+        ],
+    )
+    def test_invalid_page_config_is_rejected(tmp_path: Path, pages: list[object]) -> None:
+>       with pytest.raises(ValueError, match="页面配置必须包含两个字符串：页面 ID 和正文"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: '页面配置必须包含两个字符串：页面 ID 和正文'
+E         Actual message: 'too many values to unpack (expected 2, got 3)'
+
+tests\unit\test_generator.py:90: AssertionError
+_________________ test_invalid_page_config_is_rejected[none] __________________
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re3')
+pages = [None]
+
+    @pytest.mark.parametrize(
+        "pages",
+        [
+            pytest.param(["A1"], id="string"),
+            pytest.param([("A001",)], id="one-item-tuple"),
+            pytest.param([("A001", "body", "extra")], id="three-item-tuple"),
+            pytest.param([None], id="none"),
+            pytest.param([(123, "body")], id="non-string-id"),
+            pytest.param([("A001", "body"), ("A002", 123)], id="non-string-body-after-valid"),
+        ],
+    )
+    def test_invalid_page_config_is_rejected(tmp_path: Path, pages: list[object]) -> None:
+        with pytest.raises(ValueError, match="页面配置必须包含两个字符串：页面 ID 和正文"):
+>           generate_pdf(tmp_path / "invalid.pdf", "DOC_A", pages)  # type: ignore[arg-type]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_generator.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+output_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re3/invalid.pdf')
+document_id = 'DOC_A', pages = [None]
+
+    def generate_pdf(
+        output_path: str | Path,
+        document_id: str,
+        pages: Sequence[tuple[str, str]],
+    ) -> tuple[Path, Path]:
+        """按顺序写入页面，返回 PDF 和同目录的 .manifest.json 路径。
+    
+        pages 的每项是 (页面 ID, 正文)，正文应为不带标记前缀的单行 ASCII。
+        无效配置抛出 ValueError。任一目标文件已存在时抛出 FileExistsError。
+        """
+        pdf_path = Path(output_path)
+        if pdf_path.suffix.lower() != ".pdf":
+            raise ValueError("输出路径必须以 .pdf 结尾")
+        if not isinstance(document_id, str) or not _ID_PATTERN.fullmatch(document_id):
+            raise ValueError(f"文档 ID 必须匹配 {_ID_PATTERN.pattern}：{document_id!r}")
+        if not pages:
+            raise ValueError("页面列表不能为空")
+    
+        # Manifest 只由输入构建。先检查全部页面，再绘制 PDF。
+        expected_pages: list[dict[str, str]] = []
+        seen_ids: set[str] = set()
+>       for page_id, body in pages:
+            ^^^^^^^^^^^^^
+E       TypeError: cannot unpack non-iterable NoneType object
+
+docqa\generator.py:40: TypeError
+_____________ test_invalid_page_config_is_rejected[non-string-id] _____________
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re4')
+pages = [(123, 'body')]
+
+    @pytest.mark.parametrize(
+        "pages",
+        [
+            pytest.param(["A1"], id="string"),
+            pytest.param([("A001",)], id="one-item-tuple"),
+            pytest.param([("A001", "body", "extra")], id="three-item-tuple"),
+            pytest.param([None], id="none"),
+            pytest.param([(123, "body")], id="non-string-id"),
+            pytest.param([("A001", "body"), ("A002", 123)], id="non-string-body-after-valid"),
+        ],
+    )
+    def test_invalid_page_config_is_rejected(tmp_path: Path, pages: list[object]) -> None:
+>       with pytest.raises(ValueError, match="页面配置必须包含两个字符串：页面 ID 和正文"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: '页面配置必须包含两个字符串：页面 ID 和正文'
+E         Actual message: '页面 ID 必须匹配 [A-Za-z0-9][A-Za-z0-9_-]*：123'
+
+tests\unit\test_generator.py:90: AssertionError
+______ test_invalid_page_config_is_rejected[non-string-body-after-valid] ______
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-2/test_invalid_page_config_is_re5')
+pages = [('A001', 'body'), ('A002', 123)]
+
+    @pytest.mark.parametrize(
+        "pages",
+        [
+            pytest.param(["A1"], id="string"),
+            pytest.param([("A001",)], id="one-item-tuple"),
+            pytest.param([("A001", "body", "extra")], id="three-item-tuple"),
+            pytest.param([None], id="none"),
+            pytest.param([(123, "body")], id="non-string-id"),
+            pytest.param([("A001", "body"), ("A002", 123)], id="non-string-body-after-valid"),
+        ],
+    )
+    def test_invalid_page_config_is_rejected(tmp_path: Path, pages: list[object]) -> None:
+>       with pytest.raises(ValueError, match="页面配置必须包含两个字符串：页面 ID 和正文"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: '页面配置必须包含两个字符串：页面 ID 和正文'
+E         Actual message: '页面 A002 的正文必须为非空的单行可打印 ASCII 文本'
+
+tests\unit\test_generator.py:90: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_generator.py::test_invalid_page_config_is_rejected[string]
+FAILED tests/unit/test_generator.py::test_invalid_page_config_is_rejected[one-item-tuple]
+FAILED tests/unit/test_generator.py::test_invalid_page_config_is_rejected[three-item-tuple]
+FAILED tests/unit/test_generator.py::test_invalid_page_config_is_rejected[none]
+FAILED tests/unit/test_generator.py::test_invalid_page_config_is_rejected[non-string-id]
+FAILED tests/unit/test_generator.py::test_invalid_page_config_is_rejected[non-string-body-after-valid]
+====================== 6 failed, 18 deselected in 0.46s =======================
+
+exit_code=1

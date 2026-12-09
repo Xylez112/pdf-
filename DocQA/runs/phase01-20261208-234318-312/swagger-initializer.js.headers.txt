@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Date: Tue, 08 Dec 2026 15:43:18 GMT
+Vary: Accept-Encoding
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Cache-Control: no-store
+Content-Type: text/javascript
+Accept-Ranges: bytes
+Content-Length: 581
+

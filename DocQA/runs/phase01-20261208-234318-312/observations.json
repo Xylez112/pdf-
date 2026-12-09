@@ -1,0 +1,85 @@
+{
+  "sample_pages": {
+    "samples/1.pdf": 1,
+    "samples/2.pdf": 1
+  },
+  "expected_merged_pages": 2,
+  "split_temp_input_pages": 2,
+  "responses": {
+    "merge-ok": {
+      "status": 200,
+      "content_type": "application/pdf",
+      "content_disposition": "form-data; name=\"attachment\"; filename=\"1_merged.pdf\"",
+      "body_file": "merge-ok.body.pdf",
+      "bytes": 33826,
+      "first_eight_bytes_hex": "255044462d312e37",
+      "format": "PDF",
+      "pdf_pages": 2
+    },
+    "merge-invalid-bool": {
+      "status": 400,
+      "content_type": "application/problem+json",
+      "content_disposition": null,
+      "body_file": "merge-invalid-bool.body.bin",
+      "bytes": 874,
+      "first_eight_bytes_hex": "7b2264657461696c",
+      "format": "JSON",
+      "json_body": {
+        "detail": "Validation failed: removeCertSign: Failed to convert property value of type 'java.lang.String' to required type 'java.lang.Boolean' for property 'removeCertSign'; Invalid boolean value [turse]",
+        "instance": "/api/v1/general/merge-pdfs",
+        "status": 400,
+        "title": "Request Validation Failed",
+        "type": "/errors/validation",
+        "timestamp": "2026-12-08T15:45:06.420099565Z",
+        "path": "/api/v1/general/merge-pdfs",
+        "errors": [
+          "removeCertSign: Failed to convert property value of type 'java.lang.String' to required type 'java.lang.Boolean' for property 'removeCertSign'; Invalid boolean value [turse]"
+        ],
+        "hints": [
+          "Review the 'errors' list and correct the specified fields.",
+          "Ensure data types and formats match the API schema.",
+          "Resend the request after fixing validation issues."
+        ],
+        "actionRequired": "Correct the invalid fields and resend the request."
+      },
+      "invalid_boolean_message_found": true
+    },
+    "split-one-page": {
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "content_disposition": "form-data; name=\"attachment\"; filename=\"1_split.zip\"",
+      "body_file": "split-one-page.body.bin",
+      "bytes": 14384,
+      "first_eight_bytes_hex": "504b030414000808",
+      "format": "ZIP",
+      "members": [
+        {
+          "name": "1_1.pdf",
+          "pdf_header": true,
+          "pdf_pages": 1
+        }
+      ]
+    },
+    "split-two-pages": {
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "content_disposition": "form-data; name=\"attachment\"; filename=\"split-input-2-pages_split.zip\"",
+      "body_file": "split-two-pages.body.bin",
+      "bytes": 1399,
+      "first_eight_bytes_hex": "504b030414000808",
+      "format": "ZIP",
+      "members": [
+        {
+          "name": "split-input-2-pages_1.pdf",
+          "pdf_header": true,
+          "pdf_pages": 1
+        },
+        {
+          "name": "split-input-2-pages_2.pdf",
+          "pdf_header": true,
+          "pdf_pages": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_generator.py -v
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- D:\项目\测试\DocQA\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\项目\测试\DocQA
+collecting ... collected 1 item
+
+tests/unit/test_generator.py::test_single_page_pdf FAILED                [100%]
+
+================================== FAILURES ===================================
+____________________________ test_single_page_pdf _____________________________
+
+tmp_path = WindowsPath('D:/项目/测试/DocQA/.venv/docqa-tmp/pytest-of-11/pytest-0/test_single_page_pdf0')
+
+    def test_single_page_pdf(tmp_path: Path) -> None:
+>       from docqa.generator import generate_pdf
+E       ModuleNotFoundError: No module named 'docqa'
+
+tests\unit\test_generator.py:10: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_generator.py::test_single_page_pdf - ModuleNotFoundErr...
+============================== 1 failed in 0.31s ==============================
+
+exit_code=1

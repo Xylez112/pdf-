@@ -1,0 +1,1 @@
+{"configUrl":"/v1/api-docs/swagger-config","oauth2RedirectUrl":"http://localhost:8080/swagger-ui/oauth2-redirect.html","url":"/v1/api-docs","urls":[{"url":"/v1/api-docs/file-processing","name":"File Processing"},{"url":"/v1/api-docs/management","name":"Management"},{"url":"/v1/api-docs/system","name":"System & UI API"}],"validatorUrl":""}

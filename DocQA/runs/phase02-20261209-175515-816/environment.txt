@@ -1,0 +1,69 @@
+DocQA 阶段 02 Python 环境实测（2026-12-09，北京时间）
+
+创建命令：Python 3.14.4 的实际解释器执行 -m venv .venv。
+第一次创建完成解释器文件，但 ensurepip 返回退出码 1。
+
+直接执行 .venv/Scripts/python.exe -m ensurepip --default-pip -v：
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\11\\AppData\\Local\\Temp\\tmpyhv77jhz\\pip-26.0.1-py3-none-any.whl'
+在默认沙箱中临时将 TMPDIR、TEMP、TMP 指向 .venv/docqa-tmp 后：
+PermissionError: [Errno 13] Permission denied: 'D:\\项目\\测试\\DocQA\\.venv\\docqa-tmp\\tmpdsx4pkyw\\pip-26.0.1-py3-none-any.whl'
+同一沙箱的初次 pytest 临时目录错误：
+PermissionError: [WinError 5] 拒绝访问。: 'D:\\项目\\测试\\DocQA\\.venv\\docqa-tmp\\stage02-red'
+
+使用获准权限和项目内临时目录执行 ensurepip 与依赖安装。
+安装命令：.venv/Scripts/python.exe -m pip --isolated --require-virtualenv install --disable-pip-version-check --no-cache-dir --retries 1 --timeout 20 --index-url https://pypi.org/simple --only-binary=:all: reportlab pypdf pytest
+Looking in links: d:\项目\测试\DocQA\.venv\docqa-tmp\tmp3tukqand
+Processing .\.venv\docqa-tmp\tmp3tukqand\pip-26.0.1-py3-none-any.whl
+Installing collected packages: pip
+Successfully installed pip-26.0.1
+Collecting reportlab
+  Downloading reportlab-5.1.3-py3-none-any.whl.metadata (1.7 kB)
+Collecting pypdf
+  Downloading pypdf-7.3.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting pytest
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pillow>=13.0.0 (from reportlab)
+  Downloading pillow-13.0.0-cp314-cp314-win_amd64.whl.metadata (9.3 kB)
+Collecting charset-normalizer (from reportlab)
+  Downloading charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl.metadata (44 kB)
+Collecting colorama>=0.4 (from pytest)
+  Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting iniconfig>=2 (from pytest)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Downloading reportlab-5.1.3-py3-none-any.whl (2.0 MB)
+   ---------------------------------------- 2.0/2.0 MB 5.6 MB/s  0:00:00
+Downloading pypdf-7.3.1-py3-none-any.whl (437 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pillow-13.0.0-cp314-cp314-win_amd64.whl (7.3 MB)
+   ---------------------------------------- 7.3/7.3 MB 19.7 MB/s  0:00:00
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ---------------------------------------- 1.3/1.3 MB 25.9 MB/s  0:00:00
+Downloading charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl (218 kB)
+Installing collected packages: pypdf, pygments, pluggy, pillow, packaging, iniconfig, colorama, charset-normalizer, reportlab, pytest
+
+Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pillow-13.0.0 pluggy-1.7.0 pygments-2.21.0 pypdf-7.3.1 pytest-9.2.0 reportlab-5.1.3
+
+使用虚拟环境实际导入依赖后执行 pip check 和 pip list --format=freeze：
+{"python": "3.14.4", "executable": "D:\\项目\\测试\\DocQA\\.venv\\Scripts\\python.exe", "base": "C:\\Users\\11\\AppData\\Local\\Python\\pythoncore-3.14-64", "imports": {"reportlab": {"version": "5.1.3", "path": "D:\\项目\\测试\\DocQA\\.venv\\Lib\\site-packages\\reportlab\\__init__.py"}, "pypdf": {"version": "7.3.1", "path": "D:\\项目\\测试\\DocQA\\.venv\\Lib\\site-packages\\pypdf\\__init__.py"}, "pytest": {"version": "9.2.0", "path": "D:\\项目\\测试\\DocQA\\.venv\\Lib\\site-packages\\pytest\\__init__.py"}}}
+No broken requirements found.
+charset-normalizer==3.5.3
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.4
+pillow==13.0.0
+pip==26.0.1
+pluggy==1.7.0
+Pygments==2.21.0
+pypdf==7.3.1
+pytest==9.2.0
+reportlab==5.1.3

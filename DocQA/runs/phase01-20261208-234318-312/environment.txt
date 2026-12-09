@@ -1,0 +1,155 @@
+DocQA 阶段 01 环境核查，2026-12-08（北京时间）
+以下为本次命令和关键输出节选。
+
+## 项目目录、用户文件和 Compose
+Get-Location
+Get-ChildItem -LiteralPath . -Force（并列出 docs、samples、postman、runs 中的直接子项）
+Get-Content -LiteralPath '.gitignore' -Encoding utf8
+Get-Content -LiteralPath 'compose.yaml' -Encoding utf8
+
+Path
+----
+D:\项目\测试\DocQA
+
+
+Mode  Name         Length
+----  ----         ------
+d--h- .git         
+d---- docs         
+d---- postman      
+d---- runs         
+d---- samples      
+-a--- .gitignore   65
+-a--- compose.yaml 170
+
+[docs]
+
+Mode  Name                 Length
+----  ----                 ------
+-a--- day01-test-report.md   1379
+
+[samples]
+
+Mode  Name  Length
+----  ----  ------
+-a--- 1.pdf  19876
+-a--- 2.pdf  20096
+
+[postman]
+[runs]
+
+Mode  Name                 Length
+----  ----                 ------
+-a--- TC001-api-merged.pdf  33826
+
+[.gitignore]
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+runs/
+stirling-data/
+[compose.yaml]
+services:
+  stirling-pdf:
+    image: ghcr.io/stirling-tools/stirling-pdf:3.5.0-ultra-lite
+    container_name: docqa-stirling
+    ports:
+      - "127.0.0.1:8080:8080"
+
+## Git
+git --no-optional-locks rev-parse --show-toplevel
+D:/项目/测试/DocQA
+git --no-optional-locks -c core.quotepath=false status --porcelain=v1 --branch --untracked-files=all
+## No commits yet on master
+?? .gitignore
+?? compose.yaml
+?? docs/day01-test-report.md
+?? samples/1.pdf
+?? samples/2.pdf
+git --no-optional-locks log -1 --format="%h %s"
+fatal: your current branch 'master' does not have any commits yet
+
+## Python 与虚拟环境
+py -0p
+ -V:3.14[-64] *   C:\Users\11\AppData\Local\Python\pythoncore-3.14-64\python.exe
+& 'C:/Users/11/AppData/Local/Python/pythoncore-3.14-64/python.exe' --version
+& 'C:/Users/11/AppData/Local/Python/pythoncore-3.14-64/python.exe' -c （打印 sys.executable、sys.prefix 和 sys.base_prefix）
+Python 3.14.4
+executable=C:\Users\11\AppData\Local\Python\pythoncore-3.14-64\python.exe
+prefix=C:\Users\11\AppData\Local\Python\pythoncore-3.14-64
+base_prefix=C:\Users\11\AppData\Local\Python\pythoncore-3.14-64
+.venv exists: False
+venv exists: False
+env exists: False
+读取 $env:VIRTUAL_ENV 和 $env:CONDA_PREFIX
+VIRTUAL_ENV=<unset>
+CONDA_PREFIX=<unset>
+rg --files --hidden --no-ignore -g pyvenv.cfg -g '!.git/**' -g '!stirling-data/**' -g '!runs/**'
+无匹配输出。rg_exit=1
+importlib.util.find_spec 在该解释器中的探测
+{'venv': True, 'pip': True, 'requests': True, 'pytest': False, 'reportlab': False, 'pypdf': False}
+
+## Docker
+Get-Command docker（当前进程 PATH 未解析到 docker.exe）
+Get-Process -Name 'Docker Desktop','com.docker.backend'（定位实际安装路径）
+
+ProcessName : Docker Desktop
+Path        : C:\Users\11\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe
+
+ProcessName : Docker Desktop
+Path        : C:\Users\11\AppData\Local\Programs\DockerDesktop\frontend\Docker Desktop.exe
+
+ProcessName : com.docker.backend
+Path        : C:\Users\11\AppData\Local\Programs\DockerDesktop\resources\com.docker.backend.exe
+
+
+InstallLocation                                  DisplayVersion
+---------------                                  --------------
+C:\Users\11\AppData\Local\Programs\DockerDesktop 4.102.0
+Path (Docker entries, Process): 
+Path (Docker entries, User): C:\Users\11\AppData\Local\Programs\DockerDesktop\resources\bin
+Path (Docker entries, Machine):
+& 'C:/Users/11/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe' context show
+& 'C:/Users/11/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe' ps -a --filter 'name=^/docqa-stirling$'（默认沙箱）
+desktop-linux
+docker_context_exit=0
+permission denied while trying to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine
+docker_ps_exit=1
+& 'C:/Users/11/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe' inspect --type container --format 'name={{.Name}} image={{.Config.Image}} state={{.State.Status}} running={{.State.Running}} {{if .State.Health}}health={{.State.Health.Status}}{{else}}health=not-reported{{end}} ports={{json .NetworkSettings.Ports}}' docqa-stirling
+name=/docqa-stirling image=ghcr.io/stirling-tools/stirling-pdf:3.5.0-ultra-lite state=running running=true health=not-reported ports={"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"8080"}]}
+
+## HTTP 与 OpenAPI
+curl.exe --noproxy '*' --silent --show-error --max-time 8 --output NUL --write-out（对下列 URL 执行 GET）
+GET http://localhost:8080/
+HTTP=200 content-type=text/html remote=127.0.0.1 bytes=4636
+curl_exit=0
+GET http://localhost:8080/swagger-ui/index.html
+HTTP=200 content-type=text/html remote=127.0.0.1 bytes=734
+curl_exit=0
+GET http://localhost:8080/v3/api-docs/swagger-config
+HTTP=200 content-type=text/html remote=127.0.0.1 bytes=4636
+curl_exit=0
+GET http://localhost:8080/v3/api-docs
+HTTP=200 content-type=text/html remote=127.0.0.1 bytes=4636
+curl_exit=0
+curl.exe --noproxy '*' --silent --show-error --max-time 15 --dump-header --output（下载下列 URL 的响应头和正文）
+GET http://localhost:8080/swagger-ui/swagger-initializer.js
+HTTP=200 content-type=text/javascript remote=127.0.0.1 bytes=581
+GET http://localhost:8080/v1/api-docs/swagger-config
+HTTP=200 content-type=application/json remote=127.0.0.1 bytes=340
+GET http://localhost:8080/v1/api-docs
+HTTP=200 content-type=application/json remote=127.0.0.1 bytes=488424
+openapi.json SHA-256=AFDBA1445ED44715ECD17F8551C66F8D355E2285166E72873BD7A94154F08A36
+ConvertFrom-Json 解析的 OpenAPI 元数据：openapi=3.0.3，info.version=3.5.0，paths=139。
+
+## Git 忽略规则
+git --no-optional-locks check-ignore -v .venv/Scripts/python.exe .env __pycache__/module.cpython-314.pyc stages/core/__pycache__/core.cpython-314.pyc .pytest_cache/v/cache/nodeids runs/TC001-api-merged.pdf stirling-data/config
+.gitignore:1:.venv/	.venv/Scripts/python.exe
+.gitignore:2:.env	.env
+.gitignore:3:__pycache__/	__pycache__/module.cpython-314.pyc
+.gitignore:3:__pycache__/	stages/core/__pycache__/core.cpython-314.pyc
+.gitignore:4:.pytest_cache/	.pytest_cache/v/cache/nodeids
+.gitignore:5:runs/	runs/TC001-api-merged.pdf
+.gitignore:6:stirling-data/	stirling-data/config
+check_ignore_exit=0

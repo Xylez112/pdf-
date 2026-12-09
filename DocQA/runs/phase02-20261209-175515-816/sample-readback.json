@@ -1,0 +1,62 @@
+{
+  "reader": "pypdf 7.3.1",
+  "expected_file": "expected-samples.json",
+  "samples": {
+    "A.pdf": {
+      "title": "DOC_A",
+      "actual_page_count": 2,
+      "page_lines_in_order": [
+        [
+          "DOCQA_PAGE_ID:A001",
+          "DOCQA_BODY:A001-CONTENT"
+        ],
+        [
+          "DOCQA_PAGE_ID:A002",
+          "DOCQA_BODY:A002-CONTENT"
+        ]
+      ],
+      "a4": true,
+      "manifest_matches_fixed_expectation": true
+    },
+    "B.pdf": {
+      "title": "DOC_B",
+      "actual_page_count": 2,
+      "page_lines_in_order": [
+        [
+          "DOCQA_PAGE_ID:B001",
+          "DOCQA_BODY:B001-CONTENT"
+        ],
+        [
+          "DOCQA_PAGE_ID:B002",
+          "DOCQA_BODY:B002-CONTENT"
+        ]
+      ],
+      "a4": true,
+      "manifest_matches_fixed_expectation": true
+    },
+    "C.pdf": {
+      "title": "DOC_C",
+      "actual_page_count": 4,
+      "page_lines_in_order": [
+        [
+          "DOCQA_PAGE_ID:C001",
+          "DOCQA_BODY:C001-CONTENT"
+        ],
+        [
+          "DOCQA_PAGE_ID:C002",
+          "DOCQA_BODY:C002-CONTENT"
+        ],
+        [
+          "DOCQA_PAGE_ID:C003",
+          "DOCQA_BODY:C003-CONTENT"
+        ],
+        [
+          "DOCQA_PAGE_ID:C004",
+          "DOCQA_BODY:C004-CONTENT"
+        ]
+      ],
+      "a4": true,
+      "manifest_matches_fixed_expectation": true
+    }
+  }
+}

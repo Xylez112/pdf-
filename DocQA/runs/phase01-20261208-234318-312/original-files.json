@@ -1,0 +1,32 @@
+[
+  {
+    "path": ".gitignore",
+    "sha256": "5b8c26cfff9b9731702e736770ae4584ba723fc757197195c8164b19511133a9",
+    "bytes": 65
+  },
+  {
+    "path": "compose.yaml",
+    "sha256": "9c44691c7e316288c52904c384866ce741038016ce1a5dc76e9b484751885407",
+    "bytes": 170
+  },
+  {
+    "path": "docs/day01-test-report.md",
+    "sha256": "dd4eb6033d3ae919a96e628dea0feb936f718a7d211e99611d27e5b3b25336aa",
+    "bytes": 1379
+  },
+  {
+    "path": "runs/TC001-api-merged.pdf",
+    "sha256": "1c7e49cee2d0845d14b775312aba0098d7f6d762f8a0030bfdfab3dafa291faa",
+    "bytes": 33826
+  },
+  {
+    "path": "samples/1.pdf",
+    "sha256": "eefeeee4366545c7e91937bc6cb478297216d96adb3d4158f907db8c7d358185",
+    "bytes": 19876
+  },
+  {
+    "path": "samples/2.pdf",
+    "sha256": "da578e367b33beebdd122f49091f9f2ed216e9539fb0e647ee5e1c1d2b40a0b8",
+    "bytes": 20096
+  }
+]

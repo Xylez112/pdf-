@@ -1,0 +1,30 @@
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_generator.py -v
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- D:\项目\测试\DocQA\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\项目\测试\DocQA
+collecting ... collected 18 items
+
+tests/unit/test_generator.py::test_single_page_pdf PASSED                [  5%]
+tests/unit/test_generator.py::test_multi_page_pdf_and_manifest_keep_input_order PASSED [ 11%]
+tests/unit/test_generator.py::test_similar_page_ids_are_distinct PASSED  [ 16%]
+tests/unit/test_generator.py::test_empty_page_list_is_rejected PASSED    [ 22%]
+tests/unit/test_generator.py::test_duplicate_page_id_is_rejected PASSED  [ 27%]
+tests/unit/test_generator.py::test_invalid_page_id_is_rejected[] PASSED  [ 33%]
+tests/unit/test_generator.py::test_invalid_page_id_is_rejected[A:001] PASSED [ 38%]
+tests/unit/test_generator.py::test_invalid_page_id_is_rejected[A001\n] PASSED [ 44%]
+tests/unit/test_generator.py::test_invalid_document_id_is_rejected PASSED [ 50%]
+tests/unit/test_generator.py::test_body_requires_printable_ascii_on_one_line[] PASSED [ 55%]
+tests/unit/test_generator.py::test_body_requires_printable_ascii_on_one_line[two\nlines] PASSED [ 61%]
+tests/unit/test_generator.py::test_body_requires_printable_ascii_on_one_line[\u6b63\u6587] PASSED [ 66%]
+tests/unit/test_generator.py::test_rejects_text_that_does_not_fit_on_a4 PASSED [ 72%]
+tests/unit/test_generator.py::test_chinese_output_path PASSED            [ 77%]
+tests/unit/test_generator.py::test_regeneration_has_same_semantics PASSED [ 83%]
+tests/unit/test_generator.py::test_does_not_overwrite_existing_files[.pdf] PASSED [ 88%]
+tests/unit/test_generator.py::test_does_not_overwrite_existing_files[.manifest.json] PASSED [ 94%]
+tests/unit/test_generator.py::test_output_requires_pdf_extension PASSED  [100%]
+
+============================= 18 passed in 0.39s ==============================
+
+exit_code=0
