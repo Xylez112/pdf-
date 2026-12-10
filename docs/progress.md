@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-阶段 04「PDF Quality Oracle 专项测试」验收通过。
+阶段 05「Stirling PDF API Client 封装」正式验收通过。
 
 ## 阶段 01 验收记录
 
@@ -118,6 +118,42 @@ pdf_path, manifest_path = generate_pdf(
 
 阶段 04 于 2026-12-09（北京时间）正式验收通过。全部 49 项单测通过，退出码为 0，其中新增 19 项专项测试。阶段 04 未修改 `docqa/oracle.py`。
 
+## 阶段 05「Stirling PDF API Client 封装」
+
+2026-12-09（北京时间）。开工时本地 `master` 与 GitHub `master` 均指向已验收的阶段 04 提交 `7c0337f`。工作区只有两份原有未跟踪样本。
+
+项目虚拟环境使用 Python `3.14.4`。Requests 此前未安装，确认兼容性和安装计划后安装了 `requests==2.34.2`，并将它加入 `requirements.txt`。新装的传递依赖为 `certifi==2026.11.20`、`idna==3.21`、`urllib3==2.8.0`。已有包的版本一致，`pip check` 报告 `No broken requirements found.` [安装输出](../runs/phase05-20261209-193847-691/pip-install.txt)
+
+新增 `docqa/client.py` 和 `tests/unit/test_client.py`，覆盖同一服务的 URL 拼接、超时、Session 复用、多文件上传、句柄释放和通信异常。测试使用可控 Session 或拦截 Requests 发送层。业务参数由后续调用方按本机契约提供。[Client 设计](api-client-design.md)
+
+| 验证 | 结果 | 退出码 | 证据 |
+| --- | --- | ---: | --- |
+| 开发前基线 `-m pytest tests/unit -v` | `49 passed in 0.72s` | 0 | [完整输出](../runs/phase05-20261209-193847-691/pytest-baseline.txt) |
+| 新增 `-m pytest tests/unit/test_client.py -v` | `43 passed in 0.28s` | 0 | [完整输出](../runs/phase05-20261209-193847-691/pytest-client-final.txt) |
+| 完整回归 `-m pytest tests/unit -v` | `92 passed in 0.94s`，原有 49 项和新增 43 项全部通过 | 0 | [完整输出](../runs/phase05-20261209-193847-691/pytest.txt) |
+
+上述命令均由 `.\.venv\Scripts\python.exe` 执行。重定向用例初跑时，发送层测试替身缺少真实 Requests 响应携带的 `response.request`。补齐该字段后，原断言通过，并验证上传只发送到配置的服务地址。[测试替身初跑输出](../runs/phase05-20261209-193847-691/pytest-client.txt)
+
+`git diff --check` 通过。生成器、Oracle 和原有测试与阶段 04 提交一致，两份样本的 SHA-256 与开工前一致。
+
+### 正文读取超时分类修复
+
+2026-12-10（北京时间）。离线用例经真实 Requests 响应读取逻辑复现了误分类。本机 Requests `2.34.2` 的 `Response.iter_content()` 将 `urllib3.exceptions.ReadTimeoutError` 作为首个参数包装为 `requests.ConnectionError`，原 Client 因此抛出 `StirlingConnectionError`。
+
+修复后按异常类型识别该包装，转换为 `StirlingTimeoutError`，并保留 Requests 包装与底层超时的异常链。普通连接错误仍使用 `StirlingConnectionError`。新增用例确认适配器只调用一次。将已安装的 `urllib3==2.8.0` 显式声明为直接依赖，虚拟环境中的包版本未调整。
+
+| 验证 | 实际结果 | 退出码 | 证据 |
+| --- | --- | ---: | --- |
+| 修复前 Client 单测 | `1 failed, 43 passed in 0.52s`，仅新增用例因错误分类失败 | 1 | [完整输出](../runs/phase05-timeout-fix-20261210-181612-205/pytest-before.txt) |
+| 修复后 Client 单测 | `44 passed in 0.27s` | 0 | [完整输出](../runs/phase05-timeout-fix-20261210-181612-205/pytest-client.txt) |
+| 全量单测 | `93 passed in 1.20s`，包含原有 49 项生成器和 Oracle 测试 | 0 | [完整输出](../runs/phase05-timeout-fix-20261210-181612-205/pytest.txt) |
+
+`pip check` 输出 `No broken requirements found.`。本次只验证离线通信，Stirling PDF 真实接口尚未联调。Client 返回 `3xx` 时，后续业务用例必须断言契约规定的状态码后才能判定成功。异常处理范围是 Client 调用期间，调用方自行读取响应流时负责其异常。[Client 设计](api-client-design.md) · [复审包](../runs/phase05-timeout-fix-20261210-181612-205/review-package.txt)
+
+### 阶段 05 验收记录
+
+阶段 05 于 2026-12-10（北京时间）通过 ChatGPT 正式复审和验收。正文读取超时误分类已复现并修复。修复前 Client 单测有 1 项失败，修复后 Client 单测 44 项和全量回归 93 项全部通过。本阶段仅验证离线通信能力。
+
 ### 下一阶段
 
-阶段 05「API Client 封装」待开始。
+阶段 06「PDF 合并接口自动化」待开始。
