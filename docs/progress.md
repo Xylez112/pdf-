@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-阶段 05「Stirling PDF API Client 封装」正式验收通过。
+阶段 06「PDF 合并接口自动化」正式验收通过。
 
 ## 阶段 01 验收记录
 
@@ -154,6 +154,26 @@ pdf_path, manifest_path = generate_pdf(
 
 阶段 05 于 2026-12-10（北京时间）通过 ChatGPT 正式复审和验收。正文读取超时误分类已复现并修复。修复前 Client 单测有 1 项失败，修复后 Client 单测 44 项和全量回归 93 项全部通过。本阶段仅验证离线通信能力。
 
+## 阶段 06「PDF 合并接口自动化」
+
+2026-12-10（北京时间）。开工时确认本地与 GitHub `master` 均为已推送的阶段 05 提交 `8359a1a`。开发前单测 93 项通过。初次检查时 Docker Linux 引擎和本机 8080 均不可用，启动已安装的 Docker Desktop 和原有 `docqa-stirling` 容器后，确认 Stirling PDF `3.5.0` 的 `/v1/api-docs` 可访问，并核实当前合并契约。[环境初查](../runs/phase06-20261210-183702-537961/service-preflight.json) · [服务恢复](../runs/phase06-20261210-183702-537961/service-ready.json) · [合并契约](../runs/phase06-20261210-183702-537961/merge-contract.json)
+
+新增六个真实合并场景，覆盖固定上传顺序、交换顺序、三个文件、单页与多页、中文文件名及按文件名排序。每次请求前保存独立版本 1 Manifest，并校验输入。六个实际响应均为 HTTP 200 和 `application/pdf`，输出均有 `%PDF-` 文件头，Oracle 五项检查全部通过。[用例与逐案结果](merge-test-cases.md)
+
+| 验证 | 实际结果 | 退出码 | 证据 |
+| --- | --- | ---: | --- |
+| 开发前单测 | `93 passed in 0.97s` | 0 | [完整输出](../runs/phase06-20261210-183702-537961/pytest-unit-baseline.txt) |
+| 完整单测回归 | `93 passed in 1.00s` | 0 | [完整输出](../runs/phase06-20261210-183702-537961/pytest-unit.txt) |
+| 真实合并集成 | `6 passed in 1.14s` | 0 | [完整输出](../runs/phase06-20261210-183702-537961/pytest-integration.txt) |
+
+三个核心模块与原有测试保持原样。[完整验收材料](../runs/phase06-20261210-183702-537961/review-package.txt)
+
+### 阶段 06 验收记录
+
+阶段 06 于 2026-12-10（北京时间）通过 ChatGPT 正式代码审查和验收。原有 93 项单元测试与新增 6 项真实 PDF 合并接口测试全部通过，累计 99 项自动化测试通过。
+
+六个场景均在发送请求前生成并保存独立 Manifest。六个真实响应均为 HTTP 200 和 `application/pdf`，合并输出的文件有效性、页数、页面身份、页序及正文五项 Oracle 检查全部通过。当前覆盖范围为指定的正常合并场景。[验收单测复跑](../runs/phase06-20261210-185531-798409/pytest-unit.txt) · [验收集成复跑](../runs/phase06-20261210-185531-798409/pytest-integration.txt)
+
 ### 下一阶段
 
-阶段 06「PDF 合并接口自动化」待开始。
+阶段 07「PDF 拆分接口自动化」待开始。
