@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-阶段 06「PDF 合并接口自动化」正式验收通过。
+阶段 07「PDF 拆分接口自动化」正式验收通过。
 
 ## 阶段 01 验收记录
 
@@ -174,6 +174,30 @@ pdf_path, manifest_path = generate_pdf(
 
 六个场景均在发送请求前生成并保存独立 Manifest。六个真实响应均为 HTTP 200 和 `application/pdf`，合并输出的文件有效性、页数、页面身份、页序及正文五项 Oracle 检查全部通过。当前覆盖范围为指定的正常合并场景。[验收单测复跑](../runs/phase06-20261210-185531-798409/pytest-unit.txt) · [验收集成复跑](../runs/phase06-20261210-185531-798409/pytest-integration.txt)
 
+## 阶段 07「PDF 拆分接口自动化」
+
+2026-12-10（北京时间）。开发前确认本地与远程 `master` 均为阶段 06 提交 `60e5cee`。原有 93 项单测与 6 项真实合并测试共 99 项全部通过。原有 `docqa-stirling` 容器运行正常，本机重新获取了拆分 OpenAPI 契约。[本机拆分契约](../runs/phase07-20261210-191312-022557/split-contract.json)
+
+新增六个真实拆分场景，每次请求前保存独立输入及各组 Manifest。ZIP 逐成员校验后，按实际页面标识与预期组一对一匹配。每份输出用其原始 Manifest 执行 Oracle，全局另按页号出现次数检查完整性。六个响应均为 HTTP 200 和 `application/octet-stream` 的 ZIP，单页 `all` 返回一份 PDF。共核对 16 份输出、25 页，逐文件和全局检查均通过。[拆分用例与实际分组](split-test-cases.md)
+
+| 验证 | 实测结果 | 退出码 |
+| --- | --- | ---: |
+| 开发前原有单测 | `93 passed in 1.24s`。[完整日志](../runs/phase07-20261210-191312-022557/pytest-unit-baseline.txt) | 0 |
+| 开发前真实合并 | `6 passed in 0.81s`。[完整日志](../runs/phase07-20261210-191312-022557/pytest-merge-baseline.txt) | 0 |
+| 完整单测回归 | `111 passed in 1.53s`，含原有 93 项和新增 ZIP 单测 18 项。[完整日志](../runs/phase07-20261210-191312-022557/pytest-unit.txt) | 0 |
+| 真实合并回归 | `6 passed in 0.81s`。[完整日志](../runs/phase07-20261210-191312-022557/pytest-merge.txt) | 0 |
+| 真实拆分 | `6 passed in 1.13s`。[完整日志](../runs/phase07-20261210-191312-022557/pytest-split.txt) | 0 |
+
+本阶段共通过 123 项测试。ZIP 单测首轮发现 Windows 对归档成员名的写入规范化影响了反斜杠用例，修正测试数据后复跑通过。生成器、Oracle、Client、原有合并测试及两份样本经核对保持原样。[完整验收包](../runs/phase07-20261210-191312-022557/review-package.txt)
+
+### 阶段 07 验收记录
+
+阶段 07 于 2026-12-10（北京时间）通过 ChatGPT 正式代码审查和验收。本阶段新增 18 项 ZIP 辅助单测及 6 项真实拆分集成测试。全部 111 项单测、原有 6 项真实合并测试及新增 6 项真实拆分测试通过，累计 123 项。[验收单测](../runs/phase07-20261210-193443-703065/pytest-unit.txt) · [验收合并](../runs/phase07-20261210-193443-703065/pytest-merge.txt) · [验收拆分](../runs/phase07-20261210-193443-703065/pytest-split.txt)
+
+实际检查了 16 份拆分 PDF，共 25 页。请求前保存的独立预期、一对一分组匹配、逐文件 Oracle 和全局完整性检查均已核验通过。
+
+本机 OpenAPI 未列出 `application/octet-stream` 作为拆分成功媒体类型，六个实际响应均使用该类型返回有效 ZIP。已保留声明和实测响应证据，暂不认定为功能缺陷。[本机拆分契约](../runs/phase07-20261210-191312-022557/split-contract.json) · [实际拆分响应](../runs/phase07-20261210-191312-022557/cases/SPLIT-001/response.json)
+
 ### 下一阶段
 
-阶段 07「PDF 拆分接口自动化」待开始。
+阶段 08「蜕变测试（Metamorphic Testing）」待开始。

@@ -1,4 +1,4 @@
-"""本机合并集成测试的 Client 和运行证据目录。"""
+"""本机集成测试的 Client 和运行证据目录。"""
 
 import os
 import re
@@ -12,20 +12,32 @@ import requests
 from docqa.client import StirlingPdfClient
 
 
-@pytest.fixture(scope="session")
-def merge_evidence_dir() -> Path:
-    """每次执行只创建一份场景目录，历史运行保持独立。"""
-    run_name = os.getenv("DOCQA_PHASE06_RUN")
+def _new_evidence_dir(phase: str) -> Path:
+    """在对应阶段的运行目录下独占创建本次场景目录。"""
+    env_name = f"DOCQA_{phase.upper()}_RUN"
+    run_name = os.getenv(env_name)
     if run_name is None:
         stamp = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d-%H%M%S-%f")
-        run_name = f"phase06-{stamp}"
-    if not re.fullmatch(r"phase06-[0-9]{8}-[0-9]{6}-[0-9]{6}", run_name):
-        raise ValueError("DOCQA_PHASE06_RUN 必须是 phase06-YYYYMMDD-HHMMSS-ffffff 格式的目录名")
+        run_name = f"{phase}-{stamp}"
+    if not re.fullmatch(rf"{phase}-[0-9]{{8}}-[0-9]{{6}}-[0-9]{{6}}", run_name):
+        raise ValueError(f"{env_name} 必须是 {phase}-YYYYMMDD-HHMMSS-ffffff 格式的目录名")
 
     repo_root = Path(__file__).resolve().parents[2]
     cases_dir = repo_root / "runs" / run_name / "cases"
     cases_dir.mkdir(parents=True)
     return cases_dir
+
+
+@pytest.fixture(scope="session")
+def merge_evidence_dir() -> Path:
+    """提供阶段 06 合并用例本次运行的证据目录。"""
+    return _new_evidence_dir("phase06")
+
+
+@pytest.fixture(scope="session")
+def split_evidence_dir() -> Path:
+    """提供阶段 07 拆分用例本次运行的证据目录。"""
+    return _new_evidence_dir("phase07")
 
 
 @pytest.fixture(scope="session")
