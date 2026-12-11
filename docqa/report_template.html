@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>$project · 回归测试报告</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18283d; --muted: #50637a; --line: #d8e2eb; --paper: #fff;
+      --night: #12263e; --surface: #f1f5f8; --blue: #0755aa;
+      --green: #075c4a; --red: #952942; --amber: #815017;
+      font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--surface); color: var(--ink); line-height: 1.55; }
+    a { color: var(--blue); text-underline-offset: .21em; }
+    :focus-visible { outline: 3px solid #2676bf; outline-offset: 3px; }
+    code, pre, dd, .metric strong { font-variant-numeric: tabular-nums; }
+    code, pre { font-family: Consolas, "Microsoft YaHei UI", monospace; }
+    h1, h2, h3, h4, p, dl { margin: 0; }
+    h2 { font-size: 1.25rem; letter-spacing: -.02em; }
+    .shell { width: min(1360px, 100% - 56px); margin-inline: auto; }
+    .masthead { color: #c6d7ea; background: #0e2036; }
+    .top { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { color: #fff; font-size: 1.22rem; font-weight: 750; letter-spacing: .035em; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+    nav a { color: #d6e8fc; text-decoration: none; padding-block: 8px; font-size: .85rem; }
+    nav a:hover { color: #fff; text-decoration: underline; }
+    .hero {
+      color: #fff; background: var(--night);
+      background-image: linear-gradient(112deg, #132a45 35%, #153a56);
+      border-top: 1px solid #314760; padding: 28px 0 30px;
+    }
+    .hero-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    h1 { font-weight: 760; font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.045em; line-height: 1.25; }
+    .hero-caption { color: #c5d6e8; font-size: .9rem; margin-top: .4rem; }
+    .outcome { display: flex; align-items: center; gap: 9px; color: #f0f6fc; }
+    .facts {
+      display: grid; grid-template-columns: 1.45fr 1.45fr 1fr 1fr 1.3fr; gap: 0;
+      border: 1px solid #42617b; border-radius: 9px; background: #10273d80; overflow: hidden;
+    }
+    .facts div { min-width: 0; padding: 10px 14px; border: solid #42617b; border-width: 0 1px 1px 0; }
+    .facts div:nth-last-child(-n+5) { border-bottom: 0; }
+    .facts div:nth-child(5n) { border-right: 0; }
+    dt { font-weight: 650; }
+    dd { overflow-wrap: anywhere; margin: 3px 0 0; }
+    .facts dt { color: #b4ccdf; font-size: .72rem; font-weight: 550; }
+    .facts dd { color: #fff; font-size: .82rem; }
+    main { padding-block: 25px 42px; }
+    section { margin-bottom: 22px; scroll-margin-top: 15px; }
+    .panel {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 11px;
+      box-shadow: 0 2px 4px #1b36500a; padding: 19px 22px; min-width: 0;
+    }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 13px; }
+    .measurements { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .metric { background: #f4f8fc; padding: 10px 13px 11px; border: 1px solid #e1e9f2; border-top: 3px solid #597893; border-radius: 7px; min-width: 0; }
+    .metric span { color: var(--muted); font-size: .78rem; }
+    .metric strong { display: block; font-size: clamp(1.45rem, 2.8vw, 2.15rem); line-height: 1.3; letter-spacing: -.055em; }
+    .metric.pass { border-top-color: #178367; }
+    .metric.fail { border-top-color: #c64a5e; }
+    .metric.error { border-top-color: #b57530; }
+    .metric.rate { border-top-color: #2b6ab3; background: #eaf3fb; }
+    .metric.explore { border-top-color: #5f6da9; }
+    .progress { margin-top: 14px; display: flex; height: 8px; overflow: hidden; border-radius: 10px; background: #e4ebf2; }
+    .progress span { flex-basis: 0; }
+    .bar-pass { background: #188971; }
+    .bar-fail { background: #cb4057; }
+    .bar-error { background: #bb731e; }
+    .bar-skip { background: #8094a9; }
+    .muted, .footnote { color: var(--muted); font-size: .82rem; }
+    .footnote { margin-top: 8px; }
+    .file-links { display: flex; flex-wrap: wrap; gap: 4px 17px; border-top: 1px solid var(--line); margin-top: 13px; padding-top: 10px; font: .8rem Consolas, monospace; }
+    .badge { display: inline-block; line-height: 1.2; font-size: .76rem; font-weight: 750; border: 1px solid transparent; border-radius: 5px; padding: .33em .52em; white-space: nowrap; }
+    .state-pass { background: #e3f4ee; color: var(--green); border-color: #b8ddcf; }
+    .state-fail { background: #fae8ec; color: var(--red); border-color: #efbcc8; }
+    .state-error, .state-incomplete { background: #faf0db; color: var(--amber); border-color: #ead2a7; }
+    .state-observed, .state-skip { background: #e9effa; color: #314e85; border-color: #c7d7ef; }
+    .tables { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-bottom: 22px; }
+    .tables section { margin: 0; }
+    .table-window { overflow: auto; max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; font-size: .86rem; text-align: left; }
+    th, td { border-bottom: 1px solid #e3eaf1; padding: 8px 10px; vertical-align: top; }
+    thead th { background: #eaf1f8; color: #344c65; font-size: .79rem; white-space: nowrap; }
+    tbody th { font-weight: 590; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody tr:hover { background: #f5f8fc; }
+    .failures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .failure-card, .observation { border: 1px solid var(--line); border-left: 3px solid #c64a5e; border-radius: 8px; padding: 11px 13px; min-width: 0; background: #fff; }
+    .failure-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .category, .known { color: var(--red); font-size: .77rem; }
+    .goal { margin-top: 6px; }
+    .failure-card dl { display: flex; gap: 8px; align-items: baseline; margin-block: 7px; font-size: .8rem; }
+    .failure-card dt { white-space: nowrap; }
+    .failure-card dd { margin: 0; }
+    .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    h4 { font-size: .8rem; margin-bottom: 4px; }
+    pre { background: #f1f5f9; padding: 8px; margin: 0 0 5px; max-height: 12rem; overflow: auto; border-radius: 5px; font-size: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    details { font-size: .8rem; }
+    summary { color: var(--blue); cursor: pointer; padding-block: 3px; }
+    .evidence ul { list-style: none; margin: 3px 0 0; padding: 0; }
+    .evidence li { padding: 2px 0; overflow-wrap: anywhere; }
+    .evidence li span { display: inline-block; font-size: .73rem; color: var(--muted); min-width: 5em; }
+    .warning, .warnings { color: var(--amber); }
+    .warnings { margin-top: 12px; }
+    .observation { border-left-color: #5573a6; }
+    .observation h3 { display: flex; gap: 8px; align-items: center; }
+    .observation p { font-size: .85rem; margin: 2px 0; }
+    .empty { color: var(--muted); grid-column: 1 / -1; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 12px; }
+    .toolbar label { display: grid; gap: 4px; font-size: .82rem; font-weight: 650; }
+    .toolbar input, .toolbar select { min-height: 39px; padding: 6px 9px; color: var(--ink); border: 1px solid #aebdcb; border-radius: 6px; background: #fff; font: inherit; }
+    .toolbar input { width: min(28rem, 68vw); }
+    .toolbar output { margin-left: auto; align-self: center; color: var(--muted); font-size: .84rem; }
+    .case-row[data-status="FAIL"] > th, .case-row[data-status="ERROR"] > th { box-shadow: inset 3px 0 #c64a5e; background: #fdf5f6; }
+    .case-row th { min-width: 250px; }
+    .case-row td:last-child { min-width: 120px; }
+    .node-id, .known { display: block; overflow-wrap: anywhere; margin-top: 3px; }
+    .node-id { color: var(--muted); font-size: .72rem; }
+    @media (max-width: 910px) {
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .facts div { border-bottom: 1px solid #42617b !important; }
+      .tables { grid-template-columns: minmax(0, 1fr); }
+      .measurements { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 610px) {
+      .shell { width: calc(100% - 24px); }
+      .top, .hero-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .top { padding-block: 9px; }
+      .panel { padding: 13px; }
+      .failures, .compare { grid-template-columns: 1fr; }
+      .measurements { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar output { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell top">
+      <span class="brand">$project</span>
+      <nav aria-label="报告章节">
+        <a href="#overview">运行概览</a><a href="#modules">模块统计</a><a href="#failures">失败分析</a><a href="#exploration">探索观察</a><a href="#cases">测试用例</a>
+      </nav>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="shell">
+      <div class="hero-heading">
+        <div><h1>回归测试报告</h1><p class="hero-caption">Stirling PDF 文档质量与接口验证</p></div>
+        <div class="outcome">$status <span>$overall</span></div>
+      </div>
+      <dl class="facts">$facts</dl>
+    </div>
+  </div>
+  <main class="shell">
+    <section class="panel" id="overview">
+      <div class="section-heading"><h2>运行概览</h2><span class="muted">JUnit XML 与本轮证据</span></div>
+      <div class="measurements">
+        <div class="metric"><span>正式回归</span><strong id="regression-total">$reg_total</strong></div>
+        <div class="metric pass"><span>通过</span><strong id="regression-pass">$reg_pass</strong></div>
+        <div class="metric fail"><span>失败</span><strong id="regression-fail">$reg_fail</strong></div>
+        <div class="metric error"><span>错误</span><strong id="regression-error">$reg_error</strong></div>
+        <div class="metric rate"><span>通过率</span><strong id="regression-rate">$pass_rate</strong></div>
+        <div class="metric explore"><span>探索</span><strong id="exploration-total">$explore_total</strong></div>
+      </div>
+      <div class="progress" role="img" aria-label="正式回归通过率 $pass_rate">$segments</div>
+      <p class="footnote">通过率 = PASS ÷ 已记录的不同正式回归用例。分母包含 FAIL、ERROR 和 SKIP。缺少测试记录的用例没有计入分母，探索另有记录。</p>
+      <div class="file-links">$report_files</div>
+      $warnings
+    </section>
+    <div class="tables">
+      <section class="panel" id="modules">
+        <div class="section-heading"><h2>模块统计</h2></div>
+        <div class="table-window"><table><thead><tr><th>模块</th><th>回归</th><th>通过</th><th>失败</th><th>错误</th><th>跳过</th><th>探索</th><th>通过率</th></tr></thead><tbody>$modules</tbody></table></div>
+      </section>
+      <section class="panel" id="pytest">
+        <div class="section-heading"><h2>Pytest 原始统计</h2></div>
+        <div class="table-window"><table><thead><tr><th>测试集</th><th>记录</th><th>通过</th><th>失败</th><th>错误</th><th>跳过</th><th>通过率</th></tr></thead><tbody>$raw_rows</tbody></table></div>
+      </section>
+    </div>
+    <section class="panel" id="failures">
+      <div class="section-heading"><h2>失败分析</h2></div>
+      <div class="failures">$failures</div>
+    </section>
+    <section class="panel" id="exploration">
+      <div class="section-heading"><h2>探索观察</h2><span class="muted">OBSERVED — 探索性观察，不属于正式回归通过项。</span></div>
+      $observations
+    </section>
+    <section class="panel" id="cases">
+      <div class="section-heading"><h2>测试用例</h2></div>
+      <div class="toolbar">
+        <label>搜索用例<input id="case-search" type="search" placeholder="用例编号、名称或模块"></label>
+        <label>执行状态<select id="status-filter">
+          <option value="">全部状态</option><option>PASS</option><option>FAIL</option><option>ERROR</option>
+          <option>SKIP</option><option>OBSERVED</option><option value="INCOMPLETE">探索未完成</option>
+        </select></label>
+        <output id="visible-count" aria-live="polite">$case_count 个用例</output>
+      </div>
+      <div class="table-window">
+        <table><thead><tr><th>用例</th><th>模块</th><th>状态</th><th>耗时</th><th>证据</th></tr></thead><tbody>$cases</tbody></table>
+      </div>
+      <p class="empty" id="case-empty" hidden>没有匹配的测试用例。</p>
+    </section>
+  </main>
+  <script>
+    const search = document.getElementById("case-search");
+    const filter = document.getElementById("status-filter");
+    const count = document.getElementById("visible-count");
+    const empty = document.getElementById("case-empty");
+    const rows = Array.from(document.querySelectorAll(".case-row"));
+
+    function updateCases() {
+      const query = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const row of rows) {
+        const identity = row.cells[0].textContent + " " + row.cells[1].textContent;
+        const matchesStatus = !filter.value || filter.value === row.dataset.status;
+        row.hidden = !matchesStatus || !identity.toLowerCase().includes(query);
+        if (!row.hidden) visible += 1;
+      }
+      count.textContent = visible + " 个用例";
+      empty.hidden = visible > 0;
+    }
+
+    search.addEventListener("input", updateCases);
+    filter.addEventListener("change", updateCases);
+    updateCases();
+  </script>
+</body>
+</html>
