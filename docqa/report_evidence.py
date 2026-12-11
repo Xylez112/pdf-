@@ -8,9 +8,9 @@ from typing import Any
 from urllib.parse import quote
 from zipfile import is_zipfile
 
-PHASES = ("phase06", "phase07", "phase08", "phase09")
+PHASES = ("phase06", "phase07", "phase08", "phase09", "phase11")
 _RUN_NAME = re.compile(r"phase10-(\d{8}-\d{6}-\d{6})")
-_CASE_ID = re.compile(r"(?:MERGE|SPLIT|MR|ROT|REORDER|NEG)-\d{3}")
+_CASE_ID = re.compile(r"(?:MERGE|SPLIT|MR|ROT|REORDER|NEG|HIST)-\d{3}")
 _REQUEST = "请求"
 _RESPONSE = "响应"
 _EXPECTED = "独立预期"
@@ -19,13 +19,17 @@ _ROTATION = "旋转角度"
 _RELATION = "蜕变关系"
 _OUTPUT = "输出文件"
 _BODY = "原始响应正文"
+_UPSTREAM = "https://github.com/Stirling-Tools/Stirling-PDF"
 _MERGE_ERROR = "Job failed: java.io.IOException: JPDFium merge failed"
 _TRANSPORT_TYPES = ("StirlingConnectionError", "StirlingTimeoutError")
-_OBJECT_FILES = {"request.json", "response.json", "negative-result.json", "expected-error.json", "relation-result.json"}
+_OBJECT_FILES = {
+    "request.json", "prepared-request.json", "response.json", "negative-result.json",
+    "expected-error.json", "relation-result.json", "historical-case.json",
+}
 
 
 def phase_run_names(run_id: str) -> dict[str, str]:
-    """生成现有 fixture 使用的四个同批次目录名。"""
+    """生成各阶段集成 fixture 使用的同批次目录名。"""
     match = _RUN_NAME.fullmatch(run_id)
     if match is None:
         raise ValueError(f"无法识别运行编号 {run_id}")
@@ -63,6 +67,10 @@ def _role(relative: Path) -> str:
     name = relative.name.lower()
     if name == "request.json":
         return _REQUEST
+    if name in ("prepared-request.json", "request-body.bin"):
+        return "实际请求"
+    if name == "historical-case.json":
+        return "历史缺陷关联"
     if name == "response.json":
         return _RESPONSE
     if name == "relation-result.json":
@@ -93,6 +101,23 @@ def _read_json(path: Path, warnings: list[str], label: str) -> Any:
 
 def _object(value: Any) -> dict:
     return value if isinstance(value, dict) else {}
+
+
+def _historical_issue(case_id: str, value: Any) -> dict | None:
+    """读取本轮用例的上游关联，限定链接指向 Stirling PDF 仓库。"""
+    record = _object(value)
+    issue, pr = record.get("issue_number"), record.get("fix_pr_number")
+    revision = record.get("fix_commit")
+    if (record.get("case_id") != case_id or type(issue) is not int or issue < 1
+            or type(pr) is not int or pr < 1 or record.get("upstream_status") != "FIX_MERGED"
+            or not isinstance(revision, str) or re.fullmatch(r"[0-9a-f]{40}", revision) is None):
+        return None
+    return {
+        "number": issue, "url": f"{_UPSTREAM}/issues/{issue}",
+        "fix_pr_number": pr, "fix_pr_url": f"{_UPSTREAM}/pull/{pr}",
+        "fix_commit": revision, "fix_commit_url": f"{_UPSTREAM}/commit/{revision}",
+        "upstream_status": record["upstream_status"],
+    }
 
 
 def _response_body(response: dict, directory: Path, warnings: list[str]) -> Path | None:
@@ -193,6 +218,12 @@ def case_evidence(
         required.add(_ROTATION)
     if case_id.startswith("MR-"):
         required.add(_RELATION)
+    if case_id.startswith("HIST-"):
+        history = _historical_issue(case_id, data.get("historical-case.json"))
+        if history is None:
+            warnings.append("历史缺陷关联记录缺失或无效")
+        else:
+            result["historical_issue"] = history
     warnings.extend(f"{kind}未生成或缺失" for kind in sorted(required - present))
     return result, data
 
@@ -272,7 +303,7 @@ def _transport_evidence(phase: str | None, data: dict) -> dict | None:
     if phase == "phase06" and failure.get("category") == "communication":
         if failure.get("error_type") in _TRANSPORT_TYPES:
             record = failure
-    elif phase == "phase07" and failure.get("stage") == "communication":
+    elif phase in ("phase07", "phase11") and failure.get("stage") == "communication":
         record = failure
     elif phase == "phase08":
         message = _object(data.get("relation-result.json")).get("failure")

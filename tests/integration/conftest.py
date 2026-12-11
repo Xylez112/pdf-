@@ -53,6 +53,12 @@ def phase09_evidence_dir() -> Path:
 
 
 @pytest.fixture(scope="session")
+def historical_evidence_dir() -> Path:
+    """提供阶段 11 历史缺陷回归的本轮证据目录。"""
+    return _new_evidence_dir("phase11")
+
+
+@pytest.fixture(scope="session")
 def stirling_url() -> str:
     """返回本次测试约定的本机服务地址。"""
     return "http://localhost:8080"

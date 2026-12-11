@@ -300,7 +300,10 @@ def test_pytest_failed_call_and_teardown_records_count_before_dedup(tmp_path: Pa
     ("test_negative.py", "test_invalid_input_rejection[NEG-003]", "phase09", "NEG-003", "request-error.json", {
         "category": "transport", "detail": "connection refused",
     }),
-], ids=["merge", "split", "metamorphic", "negative"])
+    ("test_historical_regression.py", "test_historical_merge_order[HIST-001]", "phase11", "HIST-001", "failure.json", {
+        "stage": "communication", "detail": "StirlingConnectionError: connection refused",
+    }),
+], ids=["merge", "split", "metamorphic", "negative", "historical"])
 def test_confirmed_transport_evidence_sets_execution_error(
     tmp_path: Path, file: str, name: str, phase: str, case_id: str, artifact: str, record: dict,
 ) -> None:
@@ -363,6 +366,44 @@ def test_evidence_mapping(tmp_path: Path, file: str, name: str, phase: str, case
     assert row["evidence"]["artifacts"][0]["path"] == path.relative_to(tmp_path).as_posix()
     written = json.loads((run / "evidence-index.json").read_text(encoding="utf-8"))
     assert written["cases"][row["node_id"]] == row["evidence"]
+
+
+@pytest.mark.parametrize("status", ["PASS", "FAIL"])
+def test_historical_issue_evidence_is_separate_from_current_status(tmp_path: Path, status: str) -> None:
+    run, metadata = _setup(tmp_path, [UNIT], [(
+        "tests/integration/test_historical_regression.py", "test_historical_merge_order[HIST-002]", status,
+    )])
+    case = _case(tmp_path, run, "phase11", "HIST-002")
+    _json(case / "historical-case.json", {
+        "case_id": "HIST-002", "issue_number": 4810, "fix_pr_number": 4813,
+        "fix_commit": "a" * 40, "upstream_status": "FIX_MERGED",
+    })
+    _json(case / "request.json", {"query": {"fileOrder": "C.pdf\r\nA.pdf\r\nB.pdf"}})
+    (case / "request-body.bin").write_bytes(b"synthetic request body")
+    _json(case / "response.json", {"status_code": 200, "media_type": "application/pdf", "body": "merged.pdf"})
+    (case / "merged.pdf").write_bytes(b"%PDF-1.7")
+    _json(case / "expected-merged.manifest.json", {"page_count": 3})
+    _json(case / "merged.oracle-result.json", {"passed": status == "PASS", "checks": {"page_order": status}})
+    if status == "FAIL":
+        _json(case / "failure.json", {"stage": "oracle_mismatch"})
+
+    result = write_report(tmp_path, run, metadata)
+    row = next(row for row in result["cases"] if row["case_id"] == "HIST-002")
+    assert result["status"] == row["status"] == status and row["known_failure"] is False
+    assert row["module"] == "历史缺陷回归"
+    assert result["modules"][row["module"]][status.lower()] == 1
+    assert row["failure_category"] == ("oracle_mismatch" if status == "FAIL" else None)
+    issue = row["evidence"]["historical_issue"]
+    assert issue["url"].endswith("/issues/4810") and issue["fix_pr_url"].endswith("/pull/4813")
+    assert issue["upstream_status"] == "FIX_MERGED"
+    written = json.loads((run / "evidence-index.json").read_text(encoding="utf-8"))
+    assert written["cases"][row["node_id"]] == row["evidence"]
+    assert all(item["path"].startswith(written["phase_directories"]["phase11"] + "/HIST-002/")
+               for item in row["evidence"]["artifacts"])
+    assert any(item["label"] == "request-body.bin" and item["kind"] == "实际请求"
+               for item in row["evidence"]["artifacts"])
+    html = (run / "report.html").read_text(encoding="utf-8")
+    assert "上游 Issue #4810" in html and "修复 PR #4813 已合并" in html
 
 
 def test_old_run_is_not_accepted_by_index(tmp_path: Path) -> None:

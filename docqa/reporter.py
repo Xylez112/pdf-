@@ -31,12 +31,14 @@ _MODULES = {
     "tests/unit/test_rotation.py": "旋转检查器",
     "tests/unit/test_reporter.py": "报告与运行器",
     "tests/unit/test_runner.py": "报告与运行器",
+    "tests/unit/test_historical_oracle.py": "Quality Oracle",
     "tests/integration/test_merge.py": "合并",
     "tests/integration/test_split.py": "拆分",
     "tests/integration/test_metamorphic.py": "蜕变测试",
     "tests/integration/test_rotate.py": "旋转",
     "tests/integration/test_reorder.py": "页面重排",
     "tests/integration/test_negative.py": "异常输入测试",
+    "tests/integration/test_historical_regression.py": "历史缺陷回归",
 }
 _INTEGRATION = {
     "tests/integration/test_merge.py": ("phase06", "MERGE"),
@@ -45,6 +47,7 @@ _INTEGRATION = {
     "tests/integration/test_rotate.py": ("phase09", "ROT"),
     "tests/integration/test_reorder.py": ("phase09", "REORDER"),
     "tests/integration/test_negative.py": ("phase09", "NEG"),
+    "tests/integration/test_historical_regression.py": ("phase11", "HIST"),
 }
 _EXPLORATION = ("tests/integration/test_negative.py", "test_explore_reorder_out_of_range")
 _NAMED_CASES = {
@@ -262,12 +265,17 @@ def _badge(state: str) -> str:
 def _test_row(row: dict) -> str:
     status = row["display_status"]
     known = '<small class="known">阶段 09 已知失败</small>' if row["known_failure"] else ""
+    historical = row["evidence"].get("historical_issue")
+    issue = ""
+    if historical is not None:
+        issue = (f'<small class="node-id">上游 Issue #{_safe(historical["number"])}'
+                 f' · 修复 PR #{_safe(historical["fix_pr_number"])} 已合并</small>')
     seconds = row["duration_seconds"]
     duration = f"{seconds:.3f} s" if seconds is not None else "—"
     return (
         f'<tr class="case-row" data-status="{_safe(status)}">'
         f'<th scope="row"><code>{_safe(row["case_id"])}</code>'
-        f'<small class="node-id">{_safe(row["node_id"])}</small></th>'
+        f'<small class="node-id">{_safe(row["node_id"])}</small>{issue}</th>'
         f'<td>{_safe(row["module"])}</td><td>{_badge(status)}{known}</td>'
         f'<td>{duration}</td><td>{_links(row["evidence"])}</td></tr>'
     )
