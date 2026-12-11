@@ -47,6 +47,12 @@ def metamorphic_evidence_dir() -> Path:
 
 
 @pytest.fixture(scope="session")
+def phase09_evidence_dir() -> Path:
+    """提供阶段 09 扩展与异常场景本次运行的证据目录。"""
+    return _new_evidence_dir("phase09")
+
+
+@pytest.fixture(scope="session")
 def stirling_url() -> str:
     """返回本次测试约定的本机服务地址。"""
     return "http://localhost:8080"
