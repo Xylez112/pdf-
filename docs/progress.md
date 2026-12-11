@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-阶段 07「PDF 拆分接口自动化」正式验收通过。
+阶段 08「蜕变测试（Metamorphic Testing）」已完成开发与实际验证，待 ChatGPT 审查及正式验收。
 
 ## 阶段 01 验收记录
 
@@ -198,6 +198,18 @@ pdf_path, manifest_path = generate_pdf(
 
 本机 OpenAPI 未列出 `application/octet-stream` 作为拆分成功媒体类型，六个实际响应均使用该类型返回有效 ZIP。已保留声明和实测响应证据，暂不认定为功能缺陷。[本机拆分契约](../runs/phase07-20261210-191312-022557/split-contract.json) · [实际拆分响应](../runs/phase07-20261210-191312-022557/cases/SPLIT-001/response.json)
 
-### 下一阶段
+## 阶段 08「蜕变测试（Metamorphic Testing）」
 
-阶段 08「蜕变测试（Metamorphic Testing）」待开始。
+2026-12-11（北京时间）。开发前核对本地与 GitHub `master` 均为已验收的阶段 07 提交 `a3bad290409a5db5e712c4108c2d912b3ca6e375`。Git 命令连接被重置，改用 GitHub 的实时分支引用核对 SHA。启动已安装的 Docker Desktop 和原有 `docqa-stirling` 后，本机 OpenAPI 返回 200。开发前 111 项单测和 12 项真实集成测试通过。[服务检查](../runs/phase08-20261211-114908-152117/service-check.txt) · [单测基线](../runs/phase08-20261211-114908-152117/pytest-unit-baseline.txt) · [集成基线](../runs/phase08-20261211-114908-152117/pytest-integration-baseline.txt)
+
+新增 4 项真实蜕变用例，覆盖逐页拆分重建、不等长拆分重建、合并结合律与改变分组顺序。各场景分别完成 2、2、4、3 次请求，全部为 HTTP 200。3 个拆分响应均为 `application/octet-stream` 的有效 ZIP，8 个合并响应均为 `application/pdf`。两轮运行均核对了请求前写好的独立 Manifest、分片一对一匹配、全局页面出现次数及中间和最终产物的 Oracle 检查。[场景与逐步结果](metamorphic-test-cases.md)
+
+| 验证 | 实际结果 | 退出码 |
+| --- | --- | ---: |
+| 原有单测 | `111 passed in 1.30s`。[日志](../runs/phase08-20261211-114908-152117/pytest-unit.txt) | 0 |
+| 原有真实合并 | `6 passed in 0.68s`。[日志](../runs/phase08-20261211-114908-152117/pytest-merge.txt) | 0 |
+| 原有真实拆分 | `6 passed in 0.82s`。[日志](../runs/phase08-20261211-114908-152117/pytest-split.txt) | 0 |
+| 新增蜕变测试 | `4 passed in 1.21s`。[日志](../runs/phase08-20261211-114908-152117/pytest-metamorphic.txt) | 0 |
+| 完整真实集成回归 | `16 passed in 2.01s`。[日志](../runs/phase08-20261211-114908-152117/pytest-integration.txt) | 0 |
+
+累计 127 个不同测试通过。阶段 08 的验证范围是固定小样本的页面完整性、页序和预设正文。本机 OpenAPI 与拆分响应媒体类型的差异已留证，本次 ZIP 和 PDF 功能检查通过。待 ChatGPT 审查及正式验收。[完整验收包](../runs/phase08-20261211-114908-152117/review-package.txt)
